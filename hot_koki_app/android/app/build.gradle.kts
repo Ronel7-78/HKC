@@ -52,7 +52,7 @@ android {
         }
         create("production") {
             dimension = "environment"
-            resValue("string", "app_name", "Hot Koki")
+            resValue("string", "app_name", "HKC")
             manifestPlaceholders["usesCleartextTraffic"] = "false"
         }
     }

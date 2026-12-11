@@ -1,0 +1,34 @@
+# Workflow iOS HKC exécuté sur un Mac cloud Codemagic.
+# Il produit un IPA signé, mais ne publie rien automatiquement sur TestFlight.
+# La publication est activée seulement après validation manuelle du premier build.
+workflows:
+  hkc-ios-release:
+    name: HKC iOS signed release
+    working_directory: hot_koki_app
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    integrations:
+      app_store_connect: hkc_app_store_connect
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.hotkoki.app
+      vars:
+        API_BASE_URL: https://api.hotkokichaud.digital/api
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Installer le profil de signature iOS
+        script: xcode-project use-profiles
+      - name: Installer les dependances Flutter
+        script: flutter pub get
+      - name: Executer les tests Flutter
+        script: flutter test
+      - name: Construire l'IPA signe
+        script: |
+          flutter build ipa --release \
+            --dart-define=API_BASE_URL="$API_BASE_URL"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
