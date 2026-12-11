@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\EnsureMetricsAccess;
 use App\Http\Middleware\IsAdmin;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -41,6 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // Protege les espaces client et vendeur avec le meme middleware.
             'role' => EnsureUserHasRole::class,
             'email.verified' => EnsureEmailIsVerified::class,
+            'metrics.access' => EnsureMetricsAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

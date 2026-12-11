@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus-local
+    static_configs:
+      - targets:
+          - prometheus:9090
+
+  # API Laravel : le jeton est monte depuis monitoring/secrets/metrics-token
+  # et n'est jamais stocke dans Git.
+  - job_name: hot-koki-api
+    scheme: https
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/secrets/metrics-token
+    static_configs:
+      - targets:
+          - api.hotkokichaud.digital:443
+
+  # Les cibles VPS sont ajoutees apres creation de tunnels SSH locaux.
+  # Elles restent sur host.docker.internal, jamais sur l'IP publique du VPS.
