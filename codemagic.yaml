@@ -20,7 +20,9 @@ workflows:
       cocoapods: default
     scripts:
       - name: Installer le profil de signature iOS
-        script: xcode-project use-profiles
+        # Le chemin explicite évite que Codemagic tente de configurer un
+        # autre projet Xcode que l'application Runner dans ce monorepo.
+        script: xcode-project use-profiles --project ios/Runner.xcodeproj
       - name: Installer les dependances Flutter
         script: flutter pub get
       - name: Executer les tests Flutter
