@@ -10,12 +10,27 @@ services:
       - --web.enable-lifecycle
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
       - ./secrets:/etc/prometheus/secrets:ro
       - prometheus_data:/prometheus
     extra_hosts:
       - host.docker.internal:host-gateway
     ports:
       - 127.0.0.1:9090:9090
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: hkc-alertmanager
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./secrets:/etc/alertmanager/secrets:ro
+      - alertmanager_data:/alertmanager
+    ports:
+      - 127.0.0.1:9093:9093
 
   grafana:
     image: grafana/grafana:latest
@@ -36,3 +51,4 @@ services:
 volumes:
   prometheus_data:
   grafana_data:
+  alertmanager_data:

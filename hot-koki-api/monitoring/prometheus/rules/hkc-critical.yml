@@ -1,0 +1,75 @@
+groups:
+  - name: hkc-critical-services
+    rules:
+      - alert: HotKokiApiDown
+        expr: up{job="hot-koki-api"} == 0
+        for: 2m
+        keep_firing_for: 5m
+        labels:
+          severity: critical
+          service: api
+        annotations:
+          summary: "API Hot Koki Chaud indisponible"
+          description: "Prometheus ne peut plus joindre {{ $labels.instance }} depuis au moins 2 minutes."
+
+      - alert: HotKokiDatabaseUnavailable
+        expr: hkc_database_up == 0
+        for: 1m
+        keep_firing_for: 5m
+        labels:
+          severity: critical
+          service: database
+        annotations:
+          summary: "Base de données Hot Koki Chaud indisponible"
+          description: "Le contrôle applicatif de la base de données échoue sur {{ $labels.instance }}."
+
+      - alert: HotKokiRedisUnavailable
+        expr: hkc_cache_up == 0
+        for: 2m
+        keep_firing_for: 5m
+        labels:
+          severity: critical
+          service: redis
+        annotations:
+          summary: "Redis / cache Hot Koki Chaud indisponible"
+          description: "Le contrôle applicatif Redis échoue sur {{ $labels.instance }}."
+
+      - alert: HotKokiFailedJobsDetected
+        expr: hkc_queue_failed_jobs > 0
+        for: 2m
+        labels:
+          severity: critical
+          service: queue
+        annotations:
+          summary: "Des jobs Hot Koki Chaud ont échoué"
+          description: "{{ $value }} job(s) échoué(s) sont conservés dans la queue sur {{ $labels.instance }}."
+
+      - alert: HotKokiQueueBacklogCritical
+        expr: hkc_queue_pending_jobs > 100
+        for: 10m
+        labels:
+          severity: critical
+          service: queue
+        annotations:
+          summary: "Queue Hot Koki Chaud saturée"
+          description: "Plus de 100 jobs sont en attente depuis au moins 10 minutes (valeur : {{ $value }})."
+
+      - alert: HotKokiPendingPaymentsCritical
+        expr: sum(hkc_payments_total{status=~"initie|en_attente"}) > 20
+        for: 30m
+        labels:
+          severity: critical
+          service: payments
+        annotations:
+          summary: "Trop de paiements Hot Koki Chaud bloqués"
+          description: "Plus de 20 paiements sont initiés ou en attente depuis au moins 30 minutes (valeur : {{ $value }})."
+
+      - alert: HotKokiAlertmanagerDown
+        expr: up{job="alertmanager"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: monitoring
+        annotations:
+          summary: "Alertmanager indisponible"
+          description: "Les alertes HKC ne peuvent plus être routées par Alertmanager."

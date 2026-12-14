@@ -1,5 +1,8 @@
 # Monitoring local HKC
 
+Le manuel complet (alertes e-mail, exploitation, dépannage et extension vers
+d'autres projets) est disponible dans [OPERATIONS.md](OPERATIONS.md).
+
 Cette pile démarre uniquement sur la machine locale :
 
 - Grafana : `http://127.0.0.1:3000`

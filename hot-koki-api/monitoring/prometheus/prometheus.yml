@@ -2,6 +2,15 @@ global:
   scrape_interval: 15s
   evaluation_interval: 15s
 
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
 scrape_configs:
   - job_name: prometheus-local
     static_configs:
@@ -19,6 +28,11 @@ scrape_configs:
     static_configs:
       - targets:
           - api.hotkokichaud.digital:443
+
+  - job_name: alertmanager
+    static_configs:
+      - targets:
+          - alertmanager:9093
 
   # Les cibles VPS sont ajoutees apres creation de tunnels SSH locaux.
   # Elles restent sur host.docker.internal, jamais sur l'IP publique du VPS.
