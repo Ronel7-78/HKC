@@ -1,6 +1,6 @@
 # Workflow iOS HKC exécuté sur un Mac cloud Codemagic.
-# Il produit un IPA signé, mais ne publie rien automatiquement sur TestFlight.
-# La publication est activée seulement après validation manuelle du premier build.
+# Il produit un IPA signé et le transfère vers App Store Connect.
+# La soumission aux testeurs externes et à l'App Store reste manuelle.
 workflows:
   hkc-ios-release:
     name: HKC iOS signed release
@@ -39,3 +39,8 @@ workflows:
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        # Utilise la clé déjà enregistrée dans les intégrations Codemagic.
+        # Ne soumet pas automatiquement à la bêta externe ou à l'App Store.
+        auth: integration
