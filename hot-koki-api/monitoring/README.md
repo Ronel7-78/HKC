@@ -10,9 +10,9 @@ Les ports sont liés à `127.0.0.1`, ils ne sont donc pas accessibles depuis le 
 ## Démarrage
 
 ```bash
-cd monitoring
-docker compose up -d
-docker compose ps
+cd "/chemin/vers/hot-koki-api"
+docker compose -f monitoring/docker-compose.yml up -d
+docker compose -f monitoring/docker-compose.yml ps
 ```
 
 Avant le premier demarrage, creez le jeton local (il est ignore par Git) :
@@ -22,6 +22,11 @@ mkdir -p monitoring/secrets
 chmod 700 monitoring/secrets
 umask 077
 openssl rand -hex 32 > monitoring/secrets/metrics-token
+# Le conteneur Prometheus s'exécute sous l'utilisateur `nobody` (UID 65534).
+# Cette ACL lui donne uniquement le droit de lire le secret, sans le rendre
+# accessible aux autres comptes du poste.
+setfacl -m u:65534:rx monitoring/secrets
+setfacl -m u:65534:r monitoring/secrets/metrics-token
 ```
 
 Copiez exactement cette valeur dans le `.env` du VPS, puis appliquez la
@@ -40,13 +45,13 @@ Au premier accès Grafana, connectez-vous avec `admin` / `admin`, puis choisisse
 ## Arrêt
 
 ```bash
-docker compose down
+docker compose -f monitoring/docker-compose.yml down
 ```
 
 Les données restent dans les volumes Docker. Pour les supprimer volontairement :
 
 ```bash
-docker compose down -v
+docker compose -f monitoring/docker-compose.yml down -v
 ```
 
 ## VPS
