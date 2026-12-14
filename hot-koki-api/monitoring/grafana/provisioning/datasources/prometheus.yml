@@ -1,7 +1,15 @@
 apiVersion: 1
 
+# Remplace la datasource créée avant l'introduction de l'UID explicite.
+# Les dashboards et la base Prometheus restent intacts.
+deleteDatasources:
+  - name: Prometheus
+    orgId: 1
+
 datasources:
   - name: Prometheus
+    # Le dashboard provisionné référence explicitement cet UID.
+    uid: prometheus
     type: prometheus
     access: proxy
     url: http://prometheus:9090
