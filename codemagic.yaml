@@ -37,7 +37,9 @@ workflows:
           flutter build ipa --release \
             --dart-define=API_BASE_URL="$API_BASE_URL"
     artifacts:
-      - build/ios/ipa/*.ipa
+      # Les chemins d'artefacts sont résolus depuis la racine du clone
+      # Codemagic, non depuis `working_directory`.
+      - $CM_BUILD_DIR/hot_koki_app/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
