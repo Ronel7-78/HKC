@@ -1,48 +1,55 @@
-# Workflow iOS HKC exécuté sur un Mac cloud Codemagic.
-# Il produit un IPA signé et le transfère vers App Store Connect.
-# La soumission aux testeurs externes et à l'App Store reste manuelle.
+
 workflows:
   hkc-ios-release:
     name: HKC iOS signed release
     working_directory: hot_koki_app
     instance_type: mac_mini_m2
     max_build_duration: 120
+
     integrations:
       app_store_connect: hkc_app_store_connect
+
     environment:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.hotkoki.app
+
       vars:
         API_BASE_URL: https://api.hotkokichaud.digital/api
+
       flutter: stable
       xcode: latest
       cocoapods: default
+
     scripts:
       - name: Installer les dependances Flutter
         script: flutter pub get
+
       - name: Configurer la signature iOS App Store
-        # Le chemin et le type explicites evitent les profils de developpement
-        # ou les projets annexes. Le mode detaille garde le vrai diagnostic si
-        # Apple/Codemagic refuse encore l'association.
         script: |
           xcode-project use-profiles \
             --project ios/Runner.xcodeproj \
             --archive-method app-store \
             --code-signing-setup-verbose-logging
+
       - name: Executer les tests Flutter
         script: flutter test
+
       - name: Construire l'IPA signe
         script: |
-          flutter build ipa --release \
+          flutter build ios --release \
+            --no-codesign \
             --dart-define=API_BASE_URL="$API_BASE_URL"
+
+          xcode-project build-ipa \
+            --project ios/Runner.xcodeproj \
+            --scheme Runner \
+            --archive-flags="-destination generic/platform=iOS"
+
     artifacts:
-      # Les chemins d'artefacts sont résolus depuis la racine du clone
-      # Codemagic, non depuis `working_directory`.
-      - $CM_BUILD_DIR/hot_koki_app/build/ios/ipa/*.ipa
+      - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
+
     publishing:
       app_store_connect:
-        # Utilise la clé déjà enregistrée dans les intégrations Codemagic.
-        # Ne soumet pas automatiquement à la bêta externe ou à l'App Store.
         auth: integration

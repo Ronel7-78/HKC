@@ -82,7 +82,7 @@ ssh "root@$VPS_HOST" \
 
 ### Mot de passe d'application Gmail
 
-Dans le compte `mrroot783@gmail.com`, activer la validation en deux étapes,
+Dans le compte `ronellando447@gmail.com`, activer la validation en deux étapes,
 puis ouvrir <https://myaccount.google.com/apppasswords>. Créer un mot de passe
 d'application nommé par exemple `HKC Alertmanager`.
 
