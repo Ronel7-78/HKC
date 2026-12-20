@@ -1,0 +1,13 @@
+apiVersion: 1
+
+datasources:
+  - name: Loki — VPS production
+    uid: loki
+    type: loki
+    access: proxy
+    # Le tunnel SSH local rend le Loki du VPS accessible au seul réseau Docker.
+    url: http://host.docker.internal:3100
+    editable: false
+    jsonData:
+      timeout: 60
+      maxLines: 1000

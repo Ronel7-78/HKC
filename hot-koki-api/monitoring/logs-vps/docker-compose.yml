@@ -1,0 +1,28 @@
+services:
+  loki:
+    image: grafana/loki:3.7.0
+    container_name: hkc-loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/config.yml
+    volumes:
+      - ./loki.yml:/etc/loki/config.yml:ro
+      - loki_data:/loki
+    # Ne jamais exposer Loki sur Internet. L'accès se fait par tunnel SSH.
+    ports:
+      - 127.0.0.1:3100:3100
+
+  alloy:
+    image: grafana/alloy:latest
+    container_name: hkc-alloy
+    restart: unless-stopped
+    command: run /etc/alloy/config.alloy --storage.path=/var/lib/alloy
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - /var/www/hot-koki-production/source/hot-koki-api/storage/logs:/var/log/hkc:ro
+      - alloy_data:/var/lib/alloy
+    depends_on:
+      - loki
+
+volumes:
+  loki_data:
+  alloy_data:

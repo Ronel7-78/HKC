@@ -23,6 +23,69 @@ API Laravel /metrics (HTTPS + Bearer token)
 - Les trois ports sont liés à `127.0.0.1` : ils ne sont pas accessibles depuis
   le réseau local ni Internet.
 
+## Consulter les logs Laravel dans Grafana (Loki + Alloy)
+
+Prometheus ne transporte que des valeurs numériques : un panneau `Jobs échoués`
+indique un nombre mais pas la trace PHP. La pile `monitoring/logs-vps/` ajoute
+Loki sur le VPS et Grafana Alloy pour lire `storage/logs/*.log`.
+
+Loki écoute uniquement sur `127.0.0.1:3100` du VPS. Aucun port de logs n'est
+ouvert sur Internet. Grafana local y accède à travers un tunnel SSH limité à la
+passerelle Docker locale.
+
+### Déployer la pile logs sur le VPS
+
+Depuis le poste local, synchroniser uniquement la configuration :
+
+```bash
+cd "/home/mrroot/Bureau/HKC APP/hot-koki-api"
+VPS_HOST="IP_OU_NOM_DU_VPS"
+rsync -az --delete monitoring/logs-vps/ "root@$VPS_HOST:/opt/hkc-logs/"
+```
+
+Puis, sur le VPS :
+
+```bash
+cd /opt/hkc-logs
+docker compose up -d
+docker compose ps
+docker compose logs --tail=100 loki alloy
+curl --fail http://127.0.0.1:3100/ready
+```
+
+Le montage de logs dans `docker-compose.yml` correspond au chemin HKC :
+`/var/www/hot-koki-production/source/hot-koki-api/storage/logs`. Pour un autre
+projet, changer uniquement le chemin hôte situé à gauche de `:/var/log/hkc:ro`.
+
+### Ouvrir le tunnel local
+
+Dans un terminal qui reste ouvert :
+
+```bash
+cd "/home/mrroot/Bureau/HKC APP/hot-koki-api"
+export HKC_VPS_HOST="IP_OU_NOM_DU_VPS"
+bash monitoring/scripts/open-vps-loki-tunnel.sh
+```
+
+Le script lie le tunnel à la passerelle Docker, pas à `0.0.0.0`. Dans un second
+terminal, redémarrer Grafana après le premier ajout de la datasource :
+
+```bash
+unset DOCKER_HOST
+docker compose -f monitoring/docker-compose.yml restart grafana
+```
+
+Dans Grafana, le panneau **Logs Laravel production (Loki)** affiche les logs
+récents. Dans *Explore*, sélectionner `Loki — VPS production` et rechercher :
+
+```logql
+{job="hkc-laravel",environment="production"} |= "ERROR"
+```
+
+Les logs peuvent contenir des données métier ; Grafana local et le tunnel SSH
+doivent rester accessibles uniquement à l'opérateur. Ne pas ajouter de jeton,
+e-mail, téléphone ou référence de paiement comme label Loki.
+
 ## Fichiers importants
 
 | Fichier | Rôle |
