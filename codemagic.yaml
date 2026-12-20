@@ -47,7 +47,9 @@ workflows:
             --archive-flags="-destination generic/platform=iOS"
 
     artifacts:
-      - build/ios/ipa/*.ipa
+      # Le dossier de travail du workflow est hot_koki_app. Un chemin absolu
+      # évite qu'un build réussi soit publié sans IPA détecté par CodeMagic.
+      - $CM_BUILD_DIR/hot_koki_app/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
 
     publishing:
