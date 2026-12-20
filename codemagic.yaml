@@ -18,7 +18,7 @@ workflows:
         API_BASE_URL: https://api.hotkokichaud.digital/api
 
       flutter: stable
-      xcode: latest
+      xcode: 26.6
       cocoapods: default
 
     scripts:
