@@ -25,6 +25,11 @@ workflows:
       - name: Installer les dependances Flutter
         script: flutter pub get
 
+      - name: Installer les dependances CocoaPods iOS
+        script: |
+          cd ios
+          pod install
+
       - name: Configurer la signature iOS App Store
         script: |
           xcode-project use-profiles \
@@ -37,13 +42,12 @@ workflows:
 
       - name: Construire l'IPA signe
         script: |
-          flutter build ios --release \
-            --no-codesign \
-            --dart-define=API_BASE_URL="$API_BASE_URL"
+          DART_DEFINES="$(printf '%s' "API_BASE_URL=$API_BASE_URL" | base64)"
 
           xcode-project build-ipa \
-            --project ios/Runner.xcodeproj \
+            --workspace "$CM_BUILD_DIR/hot_koki_app/ios/Runner.xcworkspace" \
             --scheme Runner \
+            --archive-xcargs="DART_DEFINES=$DART_DEFINES" \
             --archive-flags="-destination generic/platform=iOS"
 
     artifacts:
