@@ -9,8 +9,12 @@
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Hot Koki utilise votre position pour trouver les vendeurs proches et livrer votre commande.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Hot Koki utilise votre position lorsque l’application est ouverte afin de mettre à jour la disponibilité et la position des vendeurs ambulants, trouver les vendeurs proches et faciliter la livraison de votre commande.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Hot Koki utilise votre galerie pour ajouter les photos des produits.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
