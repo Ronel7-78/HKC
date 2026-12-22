@@ -1166,16 +1166,32 @@ class _HomeDeliveryMode extends StatelessWidget {
       ),
       const SizedBox(height: 9),
       SegmentedButton<String>(
+        style: const ButtonStyle(
+          visualDensity: VisualDensity.compact,
+          textStyle: WidgetStatePropertyAll(
+            TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ),
         segments: const [
           ButtonSegment(
             value: 'standard',
             icon: Icon(Icons.local_shipping_outlined),
-            label: Text('Standard'),
+            label: Text(
+              'Standard',
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           ButtonSegment(
             value: 'express',
             icon: Icon(Icons.bolt_rounded),
-            label: Text('Express'),
+            label: Text(
+              'Express',
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
         selected: {selected},
