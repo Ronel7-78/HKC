@@ -1,4 +1,3 @@
-
 workflows:
   hkc-ios-release:
     name: HKC iOS signed release
@@ -30,6 +29,15 @@ workflows:
           cd ios
           pod install
 
+      - name: Forcer iPhone uniquement
+        script: |
+          PBX=ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' "$PBX"
+          grep -n "TARGETED_DEVICE_FAMILY" "$PBX"
+          if grep -q 'TARGETED_DEVICE_FAMILY = "1,2"' "$PBX"; then
+            echo "ERREUR : l'iPad est encore active"; exit 1
+          fi
+
       - name: Configurer la signature iOS App Store
         script: |
           xcode-project use-profiles \
@@ -42,17 +50,29 @@ workflows:
 
       - name: Construire l'IPA signe
         script: |
-          DART_DEFINES="$(printf '%s' "API_BASE_URL=$API_BASE_URL" | base64)"
+          LATEST=$(app-store-connect get-latest-testflight-build-number 6846016487 2>/dev/null | tail -n 1)
+          case "$LATEST" in
+            ''|*[!0-9]*) LATEST=$((PROJECT_BUILD_NUMBER + 10)) ;;
+          esac
+          BUILD_NUMBER=$((LATEST + 1))
+          echo "Dernier build TestFlight : $LATEST, nouveau build : $BUILD_NUMBER"
 
-          xcode-project build-ipa \
-            --workspace "$CM_BUILD_DIR/hot_koki_app/ios/Runner.xcworkspace" \
-            --scheme Runner \
-            --archive-xcargs="DART_DEFINES=$DART_DEFINES" \
-            --archive-flags="-destination generic/platform=iOS"
+          flutter build ipa --release \
+            --build-number=$BUILD_NUMBER \
+            --dart-define=API_BASE_URL=$API_BASE_URL \
+            --export-options-plist=/Users/builder/export_options.plist
+
+      - name: Verifier que l'IPA est iPhone uniquement
+        script: |
+          IPA=$(ls build/ios/ipa/*.ipa | head -n 1)
+          unzip -p "$IPA" 'Payload/Runner.app/Info.plist' > /tmp/Info.plist
+          FAMILY=$(plutil -extract UIDeviceFamily json -o - /tmp/Info.plist)
+          echo "UIDeviceFamily = $FAMILY"
+          if [ "$FAMILY" != "[1]" ]; then
+            echo "ERREUR : l'IPA ne declare pas uniquement l'iPhone"; exit 1
+          fi
 
     artifacts:
-      # Le dossier de travail du workflow est hot_koki_app. Un chemin absolu
-      # évite qu'un build réussi soit publié sans IPA détecté par CodeMagic.
       - $CM_BUILD_DIR/hot_koki_app/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
 
